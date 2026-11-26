@@ -34,10 +34,16 @@ function captureAttribution(): Record<string, string> {
   }
 }
 
-const field =
-  "w-full border-b border-white/30 bg-transparent py-3 text-base text-white placeholder:text-white/60 focus:border-[#e3c47f] focus:outline-none";
+const fieldStyles = {
+  dark: "w-full border-b border-white/30 bg-transparent py-3 text-base text-white placeholder:text-white/60 focus:border-sky focus:outline-none",
+  card: "w-full rounded-xl border border-[#e6e8ee] bg-[#f6f7f9] px-4 py-3 text-base text-gulf placeholder:text-muted focus:border-gulf focus:outline-none",
+};
 
-export default function ContactForm() {
+type Variant = keyof typeof fieldStyles;
+
+export default function ContactForm({ variant = "dark" }: { variant?: Variant }) {
+  const field = fieldStyles[variant];
+  const isCard = variant === "card";
   const [sent, setSent] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -72,14 +78,14 @@ export default function ContactForm() {
 
   if (sent) {
     return (
-      <p role="status" className="text-2xl font-semibold text-white">
+      <p role="status" className={`text-2xl font-semibold ${isCard ? "text-gulf" : "text-white"}`}>
         Thank you. An Avyanco consultant will contact you to arrange your consultation.
       </p>
     );
   }
 
   return (
-    <form onSubmit={onSubmit} className="grid gap-6">
+    <form onSubmit={onSubmit} className={`grid ${isCard ? "gap-4" : "gap-6"}`}>
       <label className="block">
         <span className="sr-only">Full name</span>
         <input className={field} name="name" placeholder="Full name" autoComplete="name" required />
@@ -111,12 +117,12 @@ export default function ContactForm() {
       <button
         type="submit"
         disabled={busy}
-        className="mt-2 justify-self-start bg-brass px-8 py-4 font-semibold text-white transition-colors hover:bg-[#a31919] disabled:opacity-60"
+        className={`mt-2 bg-brass px-8 py-4 font-semibold text-white transition-colors hover:bg-accent-deep disabled:opacity-60 ${isCard ? "w-full" : "justify-self-start"}`}
       >
-        {busy ? "Sending..." : "Request your personalised business consultation"}
+        {busy ? "Sending..." : "Request consultation"}
       </button>
       {error && (
-        <p role="alert" className="text-[#ff9b9b]">
+        <p role="alert" className={isCard ? "text-brass" : "text-[#ff9b9b]"}>
           {error}
         </p>
       )}

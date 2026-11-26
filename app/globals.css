@@ -1,15 +1,23 @@
 @import "tailwindcss";
 
 :root {
-  --limestone: #f3f5f8;
-  --paper: #ffffff;
-  --gulf: #0a2540;
-  --sea: #2c3e7e;
-  --brass: #c11f1f;
-  --rule: #d5dbe3;
+  /* Palette taken from avyanco.com */
+  --limestone: #f7f8fa; /* bg-soft */
+  --paper: #ffffff; /* bg */
+  --gulf: #0a2540; /* navy */
+  --sea: #122b4f; /* navy-mid */
+  --brass: #c11f1f; /* accent */
+  --accent-deep: #a81e1e;
+  --rule: #e5e7eb; /* line */
+  --body: #3a4456;
+  --muted: #5b6576;
+  --sky: #5896b8; /* sky-bright */
 }
 
 @theme inline {
+  --color-muted: var(--muted);
+  --color-accent-deep: var(--accent-deep);
+  --color-sky: var(--sky);
   --color-limestone: var(--limestone);
   --color-paper: var(--paper);
   --color-gulf: var(--gulf);
@@ -24,7 +32,7 @@ html {
 
 body {
   background: var(--limestone);
-  color: var(--gulf);
+  color: var(--body);
   font-family: var(--font-body), system-ui, sans-serif;
   font-size: 1rem;
   line-height: 1.6;
@@ -33,6 +41,7 @@ body {
 h1,
 h2,
 h3 {
+  color: var(--heading, var(--gulf));
   line-height: 1.15;
   text-wrap: balance;
   letter-spacing: -0.015em;
@@ -47,26 +56,9 @@ h3 { font-weight: 600; letter-spacing: 0; }
   outline-offset: 3px;
 }
 
-/* The one orchestrated moment: the skyline draws itself on load */
-.skyline path {
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
-  animation: draw 2.8s cubic-bezier(0.5, 0, 0.2, 1) forwards;
-}
-
-@keyframes draw {
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
-  }
-  .skyline path {
-    animation: none;
-    stroke-dashoffset: 0;
   }
 }
 
