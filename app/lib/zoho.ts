@@ -191,7 +191,8 @@ async function postLead(lead: {
     if (!field) continue;
     if (key === "landing_page" || key === "referrer") {
       // Website-type fields: Zoho rejects invalid or over-long URLs, so skip rather than cut.
-      if (value.length <= 450 && /^https?:\/\//.test(value)) data[field] = value;
+      // Also drop localhost URLs (dev environment) so only real production URLs reach the CRM.
+      if (value.length <= 450 && /^https?:\/\//.test(value) && !/^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d+)?(\/|$)/.test(value)) data[field] = value;
     } else {
       data[field] = value.slice(0, 255); // text fields, max 255
     }

@@ -13,6 +13,16 @@ const TRACKING_KEYS = [
 ] as const;
 const STORAGE_KEY = "avyanco_attribution";
 
+/** Returns true for localhost / 127.x / [::1] URLs that should not be sent to the CRM. */
+function isLocalhostUrl(url: string): boolean {
+  try {
+    const { hostname } = new URL(url);
+    return hostname === "localhost" || hostname === "127.0.0.1" || hostname === "[::1]" || hostname.endsWith(".localhost");
+  } catch {
+    return false;
+  }
+}
+
 // First-touch attribution: capture once per session so it survives reloads and
 // in-page navigation, and is not overwritten by a later visit without UTMs.
 function captureAttribution(): Record<string, string> {
@@ -25,8 +35,9 @@ function captureAttribution(): Record<string, string> {
       const v = params.get(k);
       if (v) data[k] = v.slice(0, 200);
     }
-    data.landing_page = window.location.origin + window.location.pathname;
-    if (document.referrer) data.referrer = document.referrer.slice(0, 500);
+    const landingPage = window.location.origin + window.location.pathname;
+    if (!isLocalhostUrl(landingPage)) data.landing_page = landingPage;
+    if (document.referrer && !isLocalhostUrl(document.referrer)) data.referrer = document.referrer.slice(0, 500);
     sessionStorage.setItem(STORAGE_KEY, JSON.stringify(data));
     return data;
   } catch {
